@@ -1,20 +1,20 @@
 package com.voto_safe.voto_safe.backend.dto;
 
-// ✅ CLASE PADRE (Coincide con el nombre del archivo)
+
 public class AuthDtos {
 
-    // ✅ CLASES HIJAS (Estáticas y anidadas)
+    // CLASES HIJAS (Estáticas y anidadas)
     // Al ponerlas aquí dentro, Java ya no se queja.
 
     public static class LoginRequest {
         private String id;
-        private String password;
+        private String digitoVerificador; 
 
         // Getters y Setters
         public String getId() { return id; }
         public void setId(String id) { this.id = id; }
-        public String getPassword() { return password; }
-        public void setPassword(String password) { this.password = password; }
+        public String getDigitoVerificador() { return digitoVerificador; }
+        public void setDigitoVerificador(String digitoVerificador) { this.digitoVerificador = digitoVerificador; }
     }
 public static class UserDTO {
         private String id;

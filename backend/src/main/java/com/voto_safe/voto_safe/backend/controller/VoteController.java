@@ -38,18 +38,18 @@ public class VoteController {
         @PathVariable String electionId
     ) {
         try {
-            System.out.println("🔍 Verificando voto: Usuario=" + userId + ", Elección=" + electionId);
+            System.out.println("Verificando voto: Usuario=" + userId + ", Elección=" + electionId);
             
             boolean hasVoted = votoRepository.existsByIdUsuarioAndIdEleccion(userId, electionId);
             
-            System.out.println(hasVoted ? "⚠️ Usuario YA votó" : "✅ Usuario AÚN NO vota");
+            System.out.println(hasVoted ? "Usuario YA votó" : "✅ Usuario AÚN NO vota");
             
             Map<String, Boolean> response = new HashMap<>();
             response.put("hasVoted", hasVoted);
             return ResponseEntity.ok(response);
             
         } catch (Exception e) {
-            System.err.println("❌ Error en checkIfUserVoted: " + e.getMessage());
+            System.err.println("Error en checkIfUserVoted: " + e.getMessage());
             return ResponseEntity.status(500).body(Map.of("hasVoted", false));
         }
     }
@@ -62,7 +62,7 @@ public class VoteController {
             System.out.println("   Elección: " + request.id_eleccion);
             System.out.println("   Categorías votadas: " + request.votos.size());
 
-            // 🔒 VALIDACIÓN 1: Verificar que el usuario existe
+            // VALIDACIÓN 1: Verificar que el usuario existe
             boolean usuarioExiste = usuarioRepository.existsById(request.id_usuario);
             
             if (!usuarioExiste) {
@@ -79,19 +79,19 @@ public class VoteController {
                 }
             }
 
-            // 🔒 VALIDACIÓN 2: Verificar que NO haya votado antes
+            // VALIDACIÓN 2: Verificar que NO haya votado antes
             boolean yaVoto = votoRepository.existsByIdUsuarioAndIdEleccion(
                 request.id_usuario, 
                 request.id_eleccion
             );
 
             if (yaVoto) {
-                System.err.println("❌ Usuario YA votó en esta elección");
+                System.err.println("Usuario YA votó en esta elección");
                 return ResponseEntity.status(400)
                     .body(new VoteResponse(false, "Ya has emitido tu voto en esta elección. No puedes votar nuevamente.", null));
             }
 
-            // ✅ GUARDAR VOTO
+            // GUARDAR VOTO
             String votoId = UUID.randomUUID().toString();
             
             Voto voto = new Voto();
@@ -103,7 +103,7 @@ public class VoteController {
             voto.setInformacionDispositivo("Web Browser");
 
             votoRepository.save(voto);
-            System.out.println("✅ Voto principal guardado: " + votoId);
+            System.out.println("OYARIZ se registro el voto principal: " + votoId);
 
             for (VoteDetailDTO detalle : request.votos) {
                 DetalleVoto detalleVoto = new DetalleVoto();
@@ -117,17 +117,17 @@ public class VoteController {
                 detalleVoto.setNombrePartido(detalle.nombre_partido);
 
                 detalleVotoRepository.save(detalleVoto);
-                System.out.println("   ✅ Detalle: " + detalle.nombre_categoria + " → " + detalle.nombre_partido);
+                System.out.println("Detalle: " + detalle.nombre_categoria + " → " + detalle.nombre_partido);
             }
             
-            System.out.println("🎉 VOTO REGISTRADO EXITOSAMENTE");
+            System.out.println("OYARIZ se registro el voto");
 
             return ResponseEntity.ok(
                 new VoteResponse(true, "¡Tu voto ha sido registrado exitosamente! Gracias por participar.", votoId)
             );
 
         } catch (Exception e) {
-            System.err.println("❌ Error en submitVote: " + e.getMessage());
+            System.err.println("Error en submitVote: " + e.getMessage());
             e.printStackTrace();
             return ResponseEntity.status(500)
                 .body(new VoteResponse(false, "Error al procesar el voto: " + e.getMessage(), null));
@@ -137,12 +137,12 @@ public class VoteController {
     @GetMapping("/user/{userId}")
     public ResponseEntity<List<Voto>> getUserVotes(@PathVariable String userId) {
         try {
-            System.out.println("📋 Obteniendo votos del usuario: " + userId);
+            System.out.println("Obteniendo votos del usuario: " + userId);
             List<Voto> votos = votoRepository.findByIdUsuario(userId);
-            System.out.println("✅ Votos encontrados: " + votos.size());
+            System.out.println("Votos encontrados: " + votos.size());
             return ResponseEntity.ok(votos);
         } catch (Exception e) {
-            System.err.println("❌ Error en getUserVotes: " + e.getMessage());
+            System.err.println("Error en getUserVotes: " + e.getMessage());
             return ResponseEntity.status(500).body(null);
         }
     }

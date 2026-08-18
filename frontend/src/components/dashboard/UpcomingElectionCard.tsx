@@ -1,19 +1,20 @@
 // src/components/dashboard/UpcomingElectionCard.tsx
 import { Calendar } from "lucide-react";
-import type { Election } from "@/types/election.types";
+import type { ProximaEleccionType } from "@/types/dashboard.types";
+
 
 interface UpcomingElectionCardProps {
-  election: Election | null; // Acepta null para la tarjeta "Proximamente"
+  election: ProximaEleccionType | null; // Acepta null para la tarjeta "Proximamente"
 }
 
 export default function UpcomingElectionCard({ election }: UpcomingElectionCardProps) {
-  const name = election?.name || "Proximamente";
+  const name = election?.nombreEleccion || "Proximamente";
   const dates = election
-    ? `${new Date(election.startDate).toLocaleDateString("es-ES")} - ${new Date(
-        election.endDate
+    ? `${new Date(election.fechaInicio).toLocaleDateString("es-ES")} - ${new Date(
+        election.fechaFin
       ).toLocaleDateString("es-ES")}`
     : "-";
-
+ 
   return (
     <div className="bg-[#eaf2fc] rounded-[30px] p-6 shadow-[0_4px_12px_rgba(182,187,211,0.3)]">
       <div className="flex items-start gap-4 mb-4">

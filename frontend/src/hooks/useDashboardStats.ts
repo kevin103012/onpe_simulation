@@ -1,67 +1,84 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from './useAuth';
-import type { DashboardStats } from '@/types/dashboard.types';
+import type {  MainDashboardStats} from '@/types/dashboard.types';
+import { getAdminDashboardMainInfo } from '@/services/adminDashboardMainInfo';
 
-const API_URL = 'http://localhost:8080/api/v1/dashboard/summary';
 
-// Estado inicial vacío para que no rompa la UI mientras carga
-const INITIAL_STATS: DashboardStats = {
-  adminName: 'Cargando...',
-  activeElectionsCount: 0,
-  totalUsersCount: 0,
-  voterPercentage: 0,
-  upcomingElections: [],
-  activeElections: [],
-};
+
 
 export const useDashboardStats = () => {
   const { token, logout } = useAuth(); // Necesitamos el token del usuario logueado
-  const [stats, setStats] = useState<DashboardStats>(INITIAL_STATS);
-  const [loading, setLoading] = useState(true);
+
+  
+  // data base
+  const [stats, setStats] = useState<MainDashboardStats | null>(null);
+  const [loading, setLoading] = useState<boolean>(!!token); // Si no hay token, no estamos cargando
   const [error, setError] = useState<string | null>(null);
 
+
+  const logoutRef = useRef(logout);
+  useEffect(() => {
+    logoutRef.current = logout;
+  } , [logout]);
+
   const fetchStats = useCallback(async () => {
+    
+  
     // Si no hay token, no intentamos llamar (probablemente no está logueado)
     if (!token) {
-        setLoading(false);
         return;
     }
 
     try {
       setLoading(true);
-      const response = await fetch(API_URL, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': token // IMPORTANTE: Enviamos el token a Java
-        }
-      });
-
-      if (response.status === 401 || response.status === 403) {
-        // Si el token venció o es inválido
-        logout();
-        throw new Error("Sesión expirada");
-      }
-
-      if (!response.ok) {
-        throw new Error('Error al cargar datos del dashboard');
-      }
-
-      const data: DashboardStats = await response.json();
-      setStats(data);
+      const response = await getAdminDashboardMainInfo(token);
+      setStats(response);
       setError(null);
-
     } catch (err: any) {
       console.error(err);
       setError(err.message);
+      if (err.response && err.response.status === 401) {
+        logoutRef.current(); // Si el token es inválido, cerramos sesión
+      }
+
     } finally {
       setLoading(false);
     }
-  }, [token, logout]);
+  }, [token]);
 
   useEffect(() => {
-    fetchStats();
-  }, [fetchStats]);
+    //si no hay token no hay nada que disparar en el efecto.
+    if(!token) {
+      return;
+    };  
+
+    let isMounted = true;
+
+    getAdminDashboardMainInfo(token).then((data) => {
+      if(isMounted) {
+        setStats(data);
+        setError(null);
+      }
+    })
+    .catch((err: any) => {
+      if(isMounted) {
+        console.error(err);
+        if(err?.status === 401 || err?.status === 403) logoutRef.current();
+        setError(err.message || "Error al obtener las estadisticas del dashboard");
+      }
+    })
+    .finally(() => {
+      if(isMounted) {
+        setLoading(false);
+      }
+    });
+
+    //pararara prararararara rarara raaaaraa 
+    return () => {
+      isMounted = false;
+    };
+  }, [ token]);
 
   return { stats, loading, error, refreshStats: fetchStats };
 };
+        

@@ -9,7 +9,7 @@ export const useAuth = () => {
   const [authState, setAuthState] = useState<AuthState>({
     user: null,
     isAuthenticated: false,
-    isLoading: true, // Nuevo: Para saber si estamos verificando sesión
+    isLoading: true,
   });
 
   // 1. AL CARGAR: Verificar si hay sesión guardada (Token)
@@ -38,17 +38,17 @@ export const useAuth = () => {
       const response = await fetch(`${API_URL}/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(credentials), // Enviamos DNI y Password
+        body: JSON.stringify(credentials), // Enviamos DNI y Digito verificador :v 
       });
 
       const data = await response.json();
 
-      if (!response.ok) {
+      if (!response.ok) { 
         throw new Error(data.message || 'Error al iniciar sesión');
       }
 
       // ÉXITO: Java nos devolvió el Token y el Usuario
-      const { token, user } = data;
+      const { token, user } = data; 
 
       // Guardamos en LocalStorage (Persistencia)
       localStorage.setItem('votosafe_token', token);

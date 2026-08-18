@@ -7,12 +7,12 @@ import jakarta.persistence.*;
 @Table(name = "usuarios")
 public class Usuario {
 
-    // ✅ La PK es id_usuario (según tu esquema de BD)
+   
     @Id 
     @Column(name = "id_usuario", nullable = false)
     private String idUsuario;
 
-    // ✅ DNI es único pero no es PK
+    
     @Column(name = "dni", unique = true, nullable = false)
     private String dni;
 

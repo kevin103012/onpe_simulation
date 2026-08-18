@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/v1/chat") // 👈 Coincide con Frontend
-@CrossOrigin(origins = "http://localhost:5173") // 👈 Permite React
+@RequestMapping("/api/v1/chat") 
+@CrossOrigin(origins = "http://localhost:5173") 
 public class ChatController {
 
     private final ChatService chatService;

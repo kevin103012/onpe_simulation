@@ -3,7 +3,7 @@ import iconCheck from "./../img/landing/VOTA CON RESPOSIBILIDAD AMIGO (3).png";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth"; // Importar Hook
 import type { User } from "@/types/auth.types"; // Importar Tipo
-
+import { MessageCircle } from "lucide-react"; // Para el icono de carga
 // Imágenes
 import img1 from "./../img/landing/VotaConResponsabilidad1.png";
 import img2 from "./../img/landing/VotaConResponsabilidad2.png";
@@ -55,8 +55,8 @@ const LandingPage = () => {
                 {/* COLUMNA IZQUIERDA (CARRUSEL - Sin cambios) */}
                 <div className="w-full md:w-1/2 flex justify-center md:justify-end items-start animate-fadeIn">
                     <div className="relative w-full max-w-[350px] md:max-w-[500px] lg:max-w-[600px] aspect-square">
-                        <img src={images[index]} alt="Campaña" className="w-full h-full object-contain rounded-3xl shadow-2xl transition-all duration-700 hover:scale-[1.02]" />
-                        <div className="absolute -z-10 top-6 -left-6 w-full h-full bg-blue-950/10 rounded-3xl"></div>
+                        <img src={images[index]} alt="Campaña" className="w-full h-full object-contain rounded-3xl  transition-all duration-700 hover:scale-[1.02]" />
+                        <div className="absolute -z-10 top-6 -left-6 w-full h-full  rounded-3xl"></div>
                     </div>
                 </div>
 
@@ -102,7 +102,7 @@ const LandingPage = () => {
                     {pasoActual === 'DniInfo' && usuarioEncontrado && (
                         <div className="w-full max-w-lg lg:max-w-xl mx-auto md:mx-0 animate-fadeIn mt-4 lg:mt-8">
                             <DniInfoPanel
-                                user={usuarioEncontrado} // Le pasamos el usuario directamente
+                                user={usuarioEncontrado}
                                 onVolver={handleVolver}
                             />
                         </div>
@@ -113,7 +113,10 @@ const LandingPage = () => {
 
             {/* Botones Flotantes (Sin cambios) */}
             <button onClick={() => setShowModal(true)} className="fixed bottom-8 left-8 w-16 h-16 lg:w-20 lg:h-20 bg-blue-950 text-white rounded-full shadow-2xl flex items-center justify-center text-3xl lg:text-4xl font-bold z-40 hover:scale-110 hover:bg-blue-800 transition-all duration-300">?</button>
-            <button onClick={() => setShowChatIA(!showChatIA)} className="fixed bottom-8 right-8 w-16 h-16 lg:w-20 lg:h-20 bg-blue-950 text-white rounded-full shadow-2xl flex items-center justify-center text-2xl lg:text-3xl font-bold z-40 hover:scale-110 hover:bg-blue-800 transition-all duration-300">💬</button>
+            <button onClick={() => setShowChatIA(!showChatIA)} className="fixed bottom-8 right-8 w-16 h-16 lg:w-20 lg:h-20 bg-blue-950 text-white rounded-full shadow-2xl flex items-center justify-center text-2xl lg:text-3xl font-bold z-40 hover:scale-110 hover:bg-blue-800 transition-all duration-300"
+            >
+                <MessageCircle className="w-8 h-8 lg:w-10 lg:h-10" />
+            </button>
             {showChatIA && <ChatWidget onClose={() => setShowChatIA(false)} />}
             <ModalInfo open={showModal} onClose={() => setShowModal(false)} />
         </div>

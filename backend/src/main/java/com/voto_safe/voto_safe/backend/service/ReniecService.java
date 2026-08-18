@@ -59,7 +59,7 @@ public class ReniecService {
 
     private final String URL_API = "https://api.consultasperu.com/api/v1/query";
     // Tu token (asegúrate de que tenga saldo/peticiones disponibles)
-    private final String TOKEN = "53c6514f2e6a9d421e1f21c1c6661331681578e2017fdb515a4c3490871fd219"; 
+    private final String TOKEN = "00f555879cdf796a1f54139648bba82a687fd4aa18069544d563c3d22361441d"; 
 
     // --- DATOS PARA LA GENERACIÓN ALEATORIA ---
     private final List<String> DISTRITOS_LIMA = Arrays.asList(
@@ -101,14 +101,14 @@ public class ReniecService {
                 nuevoUsuario.setNombres(datos.name);
                 nuevoUsuario.setApellidos(datos.surname);
                 
-                // Fecha Nacimiento (si la API la da, la usamos)
+                
                 if (datos.dateOfBirth != null && !datos.dateOfBirth.isEmpty()) {
                     try {
                         nuevoUsuario.setFechaNacimiento(LocalDate.parse(datos.dateOfBirth)); 
                     } catch (Exception e) { /* Ignorar error fecha */ }
                 }
 
-                // 🎲 GENERAR UBICACIÓN ALEATORIA PONDERADA (Aquí está la magia)
+              
                 generarUbicacionPonderada(nuevoUsuario);
                 
                 nuevoUsuario.setTipoUsuario("user");
@@ -119,19 +119,19 @@ public class ReniecService {
             }
 
         } catch (Exception e) {
-            System.err.println("⚠️ ERROR API: " + e.getMessage());
+            System.err.println("ERROR API: " + e.getMessage());
         }
 
         return generarUsuarioSimulado(dni);
     }
 
-    // --- LÓGICA DE PROBABILIDAD (60% Lima / 40% Provincia) ---
+    
     private void generarUbicacionPonderada(Usuario u) {
         Random random = new Random();
         int suerte = random.nextInt(100); // Genera número entre 0 y 99
 
         if (suerte < 60) { 
-            // 0 a 59 (60% de probabilidad) -> ES DE LIMA
+           
             u.setDepartamento("Lima");
             u.setProvincia("Lima");
             // Elegimos un distrito real de la lista

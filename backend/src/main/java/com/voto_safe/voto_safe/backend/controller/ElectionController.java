@@ -33,7 +33,7 @@ public class ElectionController {
     @GetMapping
     public ResponseEntity<List<EleccionDTO>> getAllElections() {
         try {
-            System.out.println("📋 GET /api/v1/elections - Obteniendo todas las elecciones");
+            System.out.println("/api/v1/elections - Obteniendo todas las elecciones");
             
             List<Eleccion> elecciones = eleccionRepository.findAll();
             
@@ -41,11 +41,11 @@ public class ElectionController {
                 .map(this::mapToDTO)
                 .collect(Collectors.toList());
 
-            System.out.println("✅ Enviando " + dtos.size() + " elecciones");
+            System.out.println("Enviando " + dtos.size() + " elecciones");
             return ResponseEntity.ok(dtos);
 
         } catch (Exception e) {
-            System.err.println("❌ Error en getAllElections: " + e.getMessage());
+            System.err.println("Error en getAllElections: " + e.getMessage());
             e.printStackTrace();
             return ResponseEntity.status(500).body(null);
         }
@@ -55,12 +55,12 @@ public class ElectionController {
      * Obtener todas las elecciones activas
      * GET /api/v1/elections/active
      * 
-     * ✅ CORREGIDO: Ahora filtra correctamente por estado y fechas
+     * CORREGIDO: Ahora filtra correctamente por estado y fechas
      */
     @GetMapping("/active")
     public ResponseEntity<List<EleccionDTO>> getActiveElections() {
         try {
-            System.out.println("📋 GET /api/v1/elections/active - Obteniendo elecciones activas");
+            System.out.println("/api/v1/elections/active - Obteniendo elecciones activas");
             LocalDate today = LocalDate.now();
             
             List<Eleccion> elecciones = eleccionRepository.findAll().stream()
@@ -77,7 +77,7 @@ public class ElectionController {
                         (today.isEqual(e.getFechaInicio()) || today.isAfter(e.getFechaInicio())) &&
                         (today.isEqual(e.getFechaFin()) || today.isBefore(e.getFechaFin()));
                     
-                    System.out.println("  📊 Elección: " + e.getNombre() + 
+                    System.out.println(" Elección: " + e.getNombre() + 
                                      " | Estado: " + estado + 
                                      " | En rango: " + dentroRango);
                     
@@ -89,11 +89,11 @@ public class ElectionController {
                 .map(this::mapToDTO)
                 .collect(Collectors.toList());
 
-            System.out.println("✅ Enviando " + dtos.size() + " elecciones activas");
+            System.out.println("Enviando " + dtos.size() + " elecciones activas");
             return ResponseEntity.ok(dtos);
 
         } catch (Exception e) {
-            System.err.println("❌ Error en getActiveElections: " + e.getMessage());
+            System.err.println("Error en getActiveElections: " + e.getMessage());
             e.printStackTrace();
             return ResponseEntity.status(500).body(null);
         }
@@ -118,8 +118,8 @@ public class ElectionController {
             Eleccion eleccion = eleccionOpt.get();
             EleccionDTO dto = mapToDTO(eleccion);
 
-            System.out.println("✅ Elección encontrada: " + dto.nombre);
-            System.out.println("  📁 Categorías: " + dto.categorias.size());
+            System.out.println("Elección encontrada: " + dto.nombre);
+            System.out.println("Categorías: " + dto.categorias.size());
             
             return ResponseEntity.ok(dto);
 
@@ -137,10 +137,10 @@ public class ElectionController {
     @PostMapping
     public ResponseEntity<EleccionDTO> createElection(@RequestBody CreateElectionRequest request) {
         try {
-            System.out.println("📥 POST /api/v1/elections - Creando elección");
-            System.out.println("📝 nombre: " + request.nombre);
-            System.out.println("📝 tipo_eleccion: " + request.tipo_eleccion);
-            System.out.println("📝 estado: " + request.estado);
+            System.out.println("POST /api/v1/elections - Creando elección");
+            System.out.println("nombre: " + request.nombre);
+            System.out.println("tipo_eleccion: " + request.tipo_eleccion);
+            System.out.println("estado: " + request.estado);
 
             // Crear la elección
             Eleccion eleccion = new Eleccion();
@@ -152,7 +152,7 @@ public class ElectionController {
             eleccion.setIdEleccion(eleccionId);
             eleccion.setNombre(request.nombre);
             eleccion.setDescripcion(request.descripcion);
-            eleccion.setTipoEleccion(request.tipo_eleccion);
+            eleccion.setAlcance(request.tipo_eleccion);
             eleccion.setFechaInicio(LocalDate.parse(request.fecha_inicio));
             eleccion.setFechaFin(LocalDate.parse(request.fecha_fin));
             eleccion.setEstado(request.estado);
@@ -213,7 +213,7 @@ public class ElectionController {
 
             if (request.nombre != null) eleccion.setNombre(request.nombre);
             if (request.descripcion != null) eleccion.setDescripcion(request.descripcion);
-            if (request.tipo_eleccion != null) eleccion.setTipoEleccion(request.tipo_eleccion);
+            if (request.tipo_eleccion != null) eleccion.setAlcance(request.tipo_eleccion);
             if (request.fecha_inicio != null) eleccion.setFechaInicio(LocalDate.parse(request.fecha_inicio));
             if (request.fecha_fin != null) eleccion.setFechaFin(LocalDate.parse(request.fecha_fin));
             if (request.estado != null) eleccion.setEstado(request.estado);
@@ -275,7 +275,7 @@ public class ElectionController {
         dto.id_eleccion = eleccion.getIdEleccion();
         dto.nombre = eleccion.getNombre();
         dto.descripcion = eleccion.getDescripcion();
-        dto.tipo_eleccion = eleccion.getTipoEleccion();
+        dto.tipo_eleccion = eleccion.getAlcance();
         dto.fecha_inicio = eleccion.getFechaInicio().toString();
         dto.fecha_fin = eleccion.getFechaFin().toString();
         

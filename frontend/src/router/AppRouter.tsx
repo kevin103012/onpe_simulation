@@ -26,7 +26,7 @@ export const ROUTES = {
     BALLOT_DETAIL: "/admin/ballots/:electionId",
     VOTERS: "/admin/voters",
     PARTIES: "/admin/parties",
-    PARTY_DETAIL: "/admin/parties/:electionId", // ✅ YA EXISTE
+    PARTY_DETAIL: "/admin/parties/:electionId", 
     STATISTICS: "/admin/statistics/:id_dashbord",
   },
   USER: {

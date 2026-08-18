@@ -15,6 +15,10 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.voto_safe.voto_safe.backend.service.ReniecUtils;
+
+
+
 @RestController
 @RequestMapping("/api/v1/auth")
 @CrossOrigin(origins = "http://localhost:5173") 
@@ -29,22 +33,28 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request) {
         try {
+            
             String dniSolicitado = request.getId();
-            System.out.println("🔐 Intento de login con DNI: " + dniSolicitado);
+            String digitoVerificadorSolicitado = request.getDigitoVerificador();
+            Boolean esDniValido = ReniecUtils.validarDNI(dniSolicitado, digitoVerificadorSolicitado);
+            // PASO 1: Buscar en BD 
+            if (!esDniValido) {
+                return ResponseEntity.status(400)
+                        .body(new AuthResponse(false, "DNI no válido", null, null));
+            }
 
-            // PASO 1: Buscar en BD local
             Optional<Usuario> usuarioOpt = usuarioRepository.findByDni(dniSolicitado);
             Usuario usuarioFinal;
 
             if (usuarioOpt.isPresent()) {
-                // ✅ Usuario YA EXISTE
+                
                 usuarioFinal = usuarioOpt.get();
-                System.out.println("✅ Usuario encontrado: " + usuarioFinal.getNombres());
-                System.out.println("   id_usuario: " + usuarioFinal.getIdUsuario());
+                System.out.println("Usuario encontrado: " + usuarioFinal.getNombres());
+                System.out.println("id_usuario:" + usuarioFinal.getIdUsuario());
                 
             } else {
-                // ✅ Usuario NUEVO - Consultar RENIEC y guardar
-                System.out.println("⚠️ Usuario nuevo. Consultando RENIEC...");
+                
+                System.out.println("Usuario nuevo. Consultando RENIEC...");
                 
                 Usuario usuarioReniec = reniecService.obtenerDatosReniec(dniSolicitado);
                 if (usuarioReniec == null) {
@@ -52,14 +62,14 @@ public class AuthController {
                             .body(new AuthResponse(false, "DNI no válido", null, null));
                 }
 
-                // ✅ CRÍTICO: Asignar id_usuario = DNI antes de guardar
+                // CRÍTICO: Asignar id_usuario = DNI antes de guardar
                 usuarioReniec.setIdUsuario(dniSolicitado);
                 usuarioReniec.setDni(dniSolicitado);
 
                 // Guardar nuevo usuario
                 try {
                     usuarioFinal = usuarioRepository.save(usuarioReniec);
-                    System.out.println("✅ Nuevo usuario guardado: " + usuarioFinal.getNombres());
+                    System.out.println("   Nuevo usuario guardado: " + usuarioFinal.getNombres());
                     System.out.println("   id_usuario: " + usuarioFinal.getIdUsuario());
                 } catch (Exception e) {
                     if (e.getMessage().contains("duplicate key")) {
@@ -72,9 +82,19 @@ public class AuthController {
                 }
             }
 
-            // ✅ PASO 2: Crear respuesta con id_usuario (no DNI)
+            String dni = usuarioFinal.getDni();
+
+            if("60800745".equals(dni) ) {
+                
+                usuarioFinal.setTipoUsuario("admin");
+            } else {
+                usuarioFinal.setTipoUsuario("user");
+            }
+
+
+            // PASO 2: Crear respuesta con id_usuario (no DNI)
             UserDTO userDto = new UserDTO(
-                    usuarioFinal.getIdUsuario(), // ✅ CRÍTICO: Enviar id_usuario
+                    usuarioFinal.getIdUsuario(), // CRÍTICO: Enviar id_usuario
                     usuarioFinal.getNombres(),
                     usuarioFinal.getApellidos(),
                     usuarioFinal.getDni() + "@votosafe.pe", 
@@ -84,7 +104,7 @@ public class AuthController {
             );
 
             String token = "token-" + UUID.randomUUID();
-            System.out.println("✅ Login exitoso: " + usuarioFinal.getNombres());
+            System.out.println("   Login exitoso: " + usuarioFinal.getNombres());
             System.out.println("   Enviando id al frontend: " + usuarioFinal.getIdUsuario());
             
             return ResponseEntity.ok(
@@ -92,7 +112,7 @@ public class AuthController {
             );
 
         } catch (Exception e) {
-            System.err.println("❌ Error en login: " + e.getMessage());
+            System.err.println("Error en login: " + e.getMessage());
             e.printStackTrace();
             return ResponseEntity.status(500)
                     .body(new AuthResponse(false, "Error interno: " + e.getMessage(), null, null));

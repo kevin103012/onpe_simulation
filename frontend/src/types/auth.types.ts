@@ -19,7 +19,7 @@ export interface User {
 // 2. Datos para el Login (Lo que envía el formulario)
 export interface LoginCredentials {
   id: string;      // DNI
-  password: string;
+  digitoVerificador: string; // Nuevo campo para el dígito verificador
 }
 
 // 3. Datos para el Registro

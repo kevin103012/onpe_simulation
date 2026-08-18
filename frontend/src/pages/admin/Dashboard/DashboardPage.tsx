@@ -5,21 +5,30 @@ import VoterChartCard from "@/components/dashboard/VoterChartCard";
 import UpcomingElectionCard from "@/components/dashboard/UpcomingElectionCard";
 import ActiveElectionAnalysisCard from "@/components/dashboard/ActiveElectionAnalysisCard";
 
+
+
 export default function DashboardPage() {
   // El hook ahora trae 'activeElections' (Array)
-  const { stats, loading } = useDashboardStats();
+  const { stats, loading, refreshStats } = useDashboardStats();
   const navigate = useNavigate();
+  
+  
+  console.log("Objeto real en navegador:", stats);
+  console.log("¿Existe proximasElecciones?:", stats?.proximasElecciones);
 
+   // Actualizamos los datos con la función fetchStats
   const formatUserCount = (count: number) => {
     if (count >= 1_000_000) return `${(count / 1_000_000).toFixed(1).replace('.0', '')}M`;
     if (count >= 1_000) return `${(count / 1_000).toFixed(1).replace('.0', '')}K`;
     return count.toString();
   };
 
-  if (loading) {
+  const eleccionesVigentes = stats?.analisisEleccionesVigentesDtos || []; 
+
+  if (loading && !stats) {
     return (
-      <div className="flex justify-center items-center h-64 w-full">
-        <p className="text-gray-500 animate-pulse">Cargando estadísticas...</p>
+      <div className="flex items-center justify-center w-full h-64">
+        <p className="text-gray-500 animate-pulse">Cargando estadis ticas</p>
       </div>
     );
   }
@@ -28,25 +37,25 @@ export default function DashboardPage() {
     <div className="max-w-[1350px] mx-auto px-4 sm:px-6 pb-10 animate-fadeIn">
 
       {/* --- 1. SECCIÓN SUPERIOR: SALUDO Y ESTADÍSTICAS --- */}
-      <div className="mb-8 md:mb-12 border-2 border-blue-950/30 p-4 md:p-6 rounded-2xl bg-white/50 shadow-sm">
-        <h1 className="text-2xl md:text-3xl font-bold text-blue-950 mb-6 text-center md:text-left">
-          Hola, {stats.adminName}
+      <div className="p-4 mb-8 border-2 shadow-sm md:mb-12 border-blue-950/30 md:p-6 rounded-2xl bg-white/50">
+        <h1 className="mb-6 text-2xl font-bold text-center md:text-3xl text-blue-950 md:text-left">
+          Hola, { "kevin"}
         </h1>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8 items-center">
+        <div className="grid items-center grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 md:gap-8">
           <StatCard
             title="Elecciones Vigentes"
-            value={stats.activeElectionsCount}
+            value={eleccionesVigentes.length}
           />
           <StatCard
             title="Total de Usuarios"
-            value={stats.totalUsersCount}
-            trend={`+${formatUserCount(stats.totalUsersCount)}`}
+            value={stats.totalUsuarios}
+            trend={`+${formatUserCount(stats.totalUsuarios)}`}
           />
-          <div className="sm:col-span-2 lg:col-span-1 w-full">
+          <div className="w-full sm:col-span-2 lg:col-span-1">
             <VoterChartCard
               title="Votos vs Usuarios"
-              percentage={stats.voterPercentage}
+              percentage={stats.participacionUsuarios}
               subtitle="Del total de usuarios"
             />
           </div>
@@ -54,15 +63,15 @@ export default function DashboardPage() {
       </div>
 
       {/* --- 2. SECCIÓN PRÓXIMAS ELECCIONES --- */}
-      <section className="mb-8 md:mb-12 border-2 border-blue-950/30 p-4 md:p-6 rounded-2xl bg-white/50">
-        <h2 className="text-xl md:text-2xl font-semibold text-gray-800 mb-6">
+      <section className="p-4 mb-8 border-2 md:mb-12 border-blue-950/30 md:p-6 rounded-2xl bg-white/50">
+        <h2 className="mb-6 text-xl font-semibold text-gray-800 md:text-2xl">
           Próximas Elecciones
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {stats.upcomingElections.length > 0 ? (
-            stats.upcomingElections.map((election) => (
-              <UpcomingElectionCard key={election.id} election={election} />
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {stats.proximasElecciones.length > 0 ? (
+            stats.proximasElecciones.map((election) => (
+              <UpcomingElectionCard key={election.id_eleccion} election={election} />
             ))
           ) : (
             <>
@@ -72,33 +81,31 @@ export default function DashboardPage() {
             </>
           )}
           {/* Placeholders de relleno visual */}
-          {stats.upcomingElections.length === 1 && (
+          {stats.proximasElecciones.length === 1 && (
             <div className="hidden md:block"><UpcomingElectionCard election={null} /></div>
           )}
-          {stats.upcomingElections.length === 2 && (
+          {stats.proximasElecciones.length === 2 && (
             <div className="hidden lg:block"><UpcomingElectionCard election={null} /></div>
           )}
         </div>
       </section>
 
       {/* --- 3. SECCIÓN ANÁLISIS POR ELECCIONES (MAPEO CORREGIDO) --- */}
-      <section className="border-2 border-blue-950/30 p-4 md:p-6 rounded-2xl bg-white/50">
-        <h2 className="text-xl md:text-2xl font-semibold text-gray-800 mb-6">
+      <section className="p-4 border-2 border-blue-950/30 md:p-6 rounded-2xl bg-white/50">
+        <h2 className="mb-6 text-xl font-semibold text-gray-800 md:text-2xl">
           Análisis por Elecciones Vigentes
         </h2>
 
         {/* Grid Responsivo: 1 columna en móvil, 2 en desktop */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
 
           {/* AQUÍ ESTÁ EL MAPEO */}
-          {stats.activeElections.length > 0 ? (
-            stats.activeElections.map((election) => (
+          {eleccionesVigentes.length > 0 ? (
+            eleccionesVigentes.map((election) => (
               <button
-                key={election.id}
-                className="w-full bg-white rounded-xl border border-blue-100 shadow-sm 
-                                   hover:border-blue-300 hover:shadow-md hover:-translate-y-1 
-                                   transition-all duration-200 text-left group focus:outline-none"
-                onClick={() => navigate(`/admin/statistics/${election.id}`)}
+                key={election.idEleccion}
+                className="w-full text-left transition-all duration-200 bg-white border border-blue-100 shadow-sm rounded-xl hover:border-blue-300 hover:shadow-md hover:-translate-y-1 group focus:outline-none"
+                onClick={() => navigate(`/admin/statistics/${election.idEleccion}`)}
               >
                 <div className="p-2 md:p-4">
                   <ActiveElectionAnalysisCard election={election} />
@@ -107,7 +114,7 @@ export default function DashboardPage() {
             ))
           ) : (
             // Mensaje si no hay ninguna elección activa
-            <div className="col-span-full py-10 flex flex-col items-center justify-center text-gray-400 border-2 border-dashed border-gray-200 rounded-xl">
+            <div className="flex flex-col items-center justify-center py-10 text-gray-400 border-2 border-gray-200 border-dashed col-span-full rounded-xl">
               <p className="font-medium">No hay elecciones activas en este momento.</p>
             </div>
           )}

@@ -21,7 +21,7 @@ public class ChatService {
             return chatModel.call(message);
         } catch (Exception e) {
             // SI FALLA (Ollama apagado), respondemos esto para no romper el Chat
-            System.err.println("⚠️ Error conectando con Ollama: " + e.getMessage());
+            System.err.println("Error conectando con Ollama: " + e.getMessage());
             return "Lo siento, mi cerebro de IA (Ollama) está desconectado. " +
                    "Soy el modo de respaldo: Recibí tu mensaje: " + message;
         }

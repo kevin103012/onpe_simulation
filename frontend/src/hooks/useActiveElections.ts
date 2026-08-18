@@ -19,7 +19,7 @@ export const useActiveElections = (autoLoad: boolean = false) => {
         console.log("useActiveElections: Cargando desde localStorage");
       }
 
-      // ✅ Cargar elecciones del localStorage
+      
       const storedElections = localStorage.getItem('elections');
       
       if (storedElections) {

@@ -1,22 +1,36 @@
 // src/types/dashboard.types.ts
 
-// src/types/dashboard.types.ts
 
-// Un resumen ligero de la elección para el dashboard
-export interface ElectionSummary {
-  id: string;
-  name: string;
-  status: 'active' | 'upcoming' | 'finished';
-  startDate: string;
-  endDate: string;
+
+// que desastre de codigo csmr xd
+// lo que proviene del backend es un objeto o dto que tiene como parametros otros dto
+
+// type ProximaEleccion 
+
+export interface ProximaEleccionType {
+  id_eleccion: string;
+  nombreEleccion: string;
+  fechaInicio: string;
+  fechaFin: string;
+  categoria: string;
 }
 
-// Lo que Java te envía en /summary
-export interface DashboardStats {
-  adminName: string;
-  activeElectionsCount: number;
-  totalUsersCount: number;
-  voterPercentage: number;
-  upcomingElections: ElectionSummary[];
-  activeElections: ElectionSummary[];
+// type AnalisisEleccionesVigentes 
+export interface AnalisisEleccionesVigentesType {
+  idEleccion: string;
+  nombreEleccion: string;
+  alcance: string;
+  totalUsuarios: number;
+  totalVotos: number;
+  porcentajeParticipacion: number;
+}
+
+
+// type MainDashboard 
+export interface MainDashboardStats {
+  totalUsuarios: number;
+  totalElecciones: number;
+  participacionUsuarios: number;
+  proximasElecciones: ProximaEleccionType[];
+  analisisEleccionesVigentesDtos: AnalisisEleccionesVigentesType[];
 }

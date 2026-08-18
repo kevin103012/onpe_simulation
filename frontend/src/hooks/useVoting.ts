@@ -1,5 +1,5 @@
 // // src/hooks/useVoting.ts
-
+// ESTO ES DEL PANEL DEL USUARIOS, OSEA NADA QUE VER CON EL DASHBOARDADMIN :V 
 // import { useState } from 'react';
 // import type { Election } from '@/types/election.types';
 // import type { Party } from '@/types/party.types';

@@ -21,8 +21,8 @@ public class Eleccion {
     @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
 
-    @Column(name = "tipo_eleccion", length = 100)
-    private String tipoEleccion; // "Presidencial", "Municipal", "Otros"
+    @Column(name = "alcance", length = 100)
+    private String alcance; // "Nacional", "Departamental" , "Distrital" "Provincial"
 
     @Column(name = "fecha_inicio")
     private LocalDate fechaInicio;
@@ -33,20 +33,34 @@ public class Eleccion {
     @Column(name = "estado", length = 50)
     private String estado; // "active", "upcoming", "finished"
 
+    @Column(name = "departamento", nullable = true, length = 100)
+    private String departamento; // Para elecciones departamentales
+
+    @Column(name = "provincia", nullable = true, length = 100)
+    private String provincia; // Para elecciones provinciales
+
+    @Column(name = "distrito", nullable = true, length = 100)
+    private String distrito; // Para elecciones distritales
+
     // ============================================
     // CONSTRUCTORES
     // ============================================
     public Eleccion() {
     }
 
-    public Eleccion(String idEleccion, String nombre, String tipoEleccion, 
-                    LocalDate fechaInicio, LocalDate fechaFin, String estado) {
+    public Eleccion(String idEleccion, String nombre, String alcance, 
+                    LocalDate fechaInicio, LocalDate fechaFin, String estado,
+                    String departamento, String provincia, String distrito) {
         this.idEleccion = idEleccion;
         this.nombre = nombre;
-        this.tipoEleccion = tipoEleccion;
+        this.alcance = alcance;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
         this.estado = estado;
+        this.departamento = departamento;
+        this.provincia = provincia;
+        this.distrito = distrito;
+
     }
 
     // ============================================
@@ -76,12 +90,12 @@ public class Eleccion {
         this.descripcion = descripcion;
     }
 
-    public String getTipoEleccion() {
-        return tipoEleccion;
+    public String getAlcance() {
+        return alcance;
     }
 
-    public void setTipoEleccion(String tipoEleccion) {
-        this.tipoEleccion = tipoEleccion;
+    public void setAlcance(String alcance) {
+        this.alcance = alcance;
     }
 
     public LocalDate getFechaInicio() {
@@ -106,6 +120,29 @@ public class Eleccion {
 
     public void setEstado(String estado) {
         this.estado = estado;
+    }
+
+    public String getDepartamento() {
+        return departamento;
+    }
+    
+    public void setDepartamento(String departamento) {
+        this.departamento = departamento;
+    }
+
+    public String getProvincia() {
+        return provincia;
+    }
+
+    public void setProvincia(String provincia) {
+        this.provincia = provincia;
+    }
+
+    public String getDistrito() {
+        return distrito;
+    }
+    public void setDistrito(String distrito) {
+        this.distrito = distrito;
     }
 
     // ============================================
@@ -150,7 +187,7 @@ public class Eleccion {
         return "Eleccion{" +
                 "idEleccion='" + idEleccion + '\'' +
                 ", nombre='" + nombre + '\'' +
-                ", tipoEleccion='" + tipoEleccion + '\'' +
+                ", alcance='" + alcance + '\'' +
                 ", fechaInicio=" + fechaInicio +
                 ", fechaFin=" + fechaFin +
                 ", estado='" + estado + '\'' +

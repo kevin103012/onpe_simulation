@@ -4,6 +4,7 @@ import com.voto_safe.voto_safe.backend.model.entity.Eleccion;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import com.voto_safe.voto_safe.backend.dto.DashboardAdminDtos.EleccionesActivasSupport;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -28,23 +29,23 @@ public interface EleccionRepository extends JpaRepository<Eleccion, String> {
      * @param tipoEleccion Tipo de elección (Presidencial, Municipal, Otros)
      * @return Lista de elecciones de ese tipo
      */
-    List<Eleccion> findByTipoEleccion(String tipoEleccion);
+    List<Eleccion> findByAlcance(String tipoEleccion);
     
     /**
      * Buscar elecciones activas (estado = 'active' y dentro del rango de fechas)
      * @param hoy Fecha actual
      * @return Lista de elecciones activas
      */
-    @Query("SELECT e FROM Eleccion e WHERE e.estado = 'active' AND e.fechaInicio <= :hoy AND e.fechaFin >= :hoy")
-    List<Eleccion> findActiveElections(LocalDate hoy);
+    @Query( value = "SELECT e FROM elecciones e WHERE e.estado = 'active' AND e.fecha_inicio <= current_date AND e.fecha_fin >= current_date", nativeQuery = true)
+    List<Eleccion> findActiveElections();
     
     /**
      * Buscar elecciones próximas (estado = 'upcoming' y fecha de inicio futura)
      * @param hoy Fecha actual
      * @return Lista de elecciones próximas
      */
-    @Query("SELECT e FROM Eleccion e WHERE e.estado = 'upcoming' AND e.fechaInicio > :hoy ORDER BY e.fechaInicio ASC")
-    List<Eleccion> findUpcomingElections(LocalDate hoy);
+    @Query( value = "SELECT * FROM elecciones WHERE elecciones.estado = 'upcoming' AND elecciones.fecha_inicio > current_date ORDER BY elecciones.fecha_inicio ASC;", nativeQuery = true)
+    List<Eleccion> findUpcomingElections();
     
     /**
      * Buscar elecciones finalizadas (estado = 'finished' o fecha de fin pasada)
@@ -73,4 +74,16 @@ public interface EleccionRepository extends JpaRepository<Eleccion, String> {
      * @return Número de elecciones activas
      */
     long countByEstado(String estado);
+
+
+    // solo para contar elecciones activas
+    @Query( value = "SELECT COUNT(*) FROM elecciones WHERE elecciones.fecha_inicio <= current_date  AND elecciones.fecha_fin >= current_date", nativeQuery = true)
+    long countActiveElections();
+
+
+    // query para obtener las id eleccion, alcance , departamento, provincia, distrito , conteo de votos y total de usuarios por cada eleccion activa pa 
+    @Query( value = "SELECT e.id_eleccion, e.alcance, e.departamento,e.provincia,e.distrito,(SELECT COUNT(*) FROM votos v WHERE v.id_eleccion = e.id_eleccion) AS conteoVotos,(SELECT COUNT(*) FROM usuarios u WHERE (e.alcance = 'Nacional') OR (e.alcance = 'Departamental' AND u.departamento = e.departamento) OR (e.alcance = 'Provincial' AND u.provincia = e.provincia) OR (e.alcance = 'Distrital' AND u.distrito = e.distrito)  ) AS totalUsuarios FROM elecciones e WHERE e.estado = 'active';", nativeQuery = true)
+    List<EleccionesActivasSupport> eleccionesActivasSupport();
 }
+
+
